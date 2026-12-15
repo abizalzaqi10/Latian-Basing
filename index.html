@@ -93,7 +93,7 @@ const LEVELS=[["beginner","Beginner",.85],["intermediate","Intermediate",.95],["
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 // Di luar Apps Script (mis. GitHub Pages) halaman memanggil web app lewat fetch, supaya mikrofon tidak diblokir bingkai Google.
-const API_URL="https://script.google.com/macros/s/AKfycbwcfPquSHtVkk6xdxq4mE1iOkUjzFZ9Q-y7kdXDt7ZIF_pQ1YV_lpXKqSnTEEHv1iDzgw/exec";
+const API_URL="https://script.google.com/macros/library/d/15ASUb94VxigLw08dx8OJY7QQrT8vps6EvHLUpFz_0MRLrcnv6IS2zxH4/8";
 async function run(fn,arg){
   if(window.google&&google.script)return new Promise((ok,no)=>google.script.run.withSuccessHandler(ok).withFailureHandler(no)[fn](arg));
   let pass="";try{pass=localStorage.getItem("et-pass")||""}catch(e){}
@@ -193,7 +193,7 @@ async function ask(userText){
   try{
     const r=await run("chat",{topic:topic[2],level,turns:turns.slice(0,userText==null?turns.length:-1).map(t=>({role:t.role,text:t.text})),userText});
     if(userText!=null)turns[turns.length-1].fix=r.correction;
-    turns.push({role:"ai",text:r.reply,sugg:r.suggestions});
+    turns.push({role:"ai",text:r.reply,sugg:r.suggestions,tr:r.translation});
     $("status").textContent="";
     if(convo)speak(r.reply,()=>convo&&listen());
     else if($("autoSpeak").checked)speak(r.reply);
