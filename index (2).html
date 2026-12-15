@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Latihan bicara bahasa Inggris</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0c0c0c);--ink:light-dark(#101010,#f2f2f2);--mint:#b8f5d0;--soft:light-dark(#f1f1f1,#1c1c1c);--line:light-dark(#dcdcdc,#333);--bad:light-dark(#b3261e,#ff8a80);--rec:#e53935}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Space Grotesk",system-ui,sans-serif;line-height:1.05;margin:0}
+h1{font-size:clamp(28px,5vw,44px)}h2{font-size:17px;margin:18px 0 8px}
+button,input,select{font:inherit;color:inherit}
+button{min-height:44px;border:1.5px solid var(--ink);background:transparent;border-radius:999px;padding:6px 14px;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+button:disabled{opacity:.45;cursor:default}
+.wrap{max-width:1240px;margin:0 auto;padding:0 16px}
+header{background:var(--mint);color:#101010;padding:22px 0}
+header p{margin:6px 0 0;max-width:62ch}
+main{display:grid;grid-template-columns:minmax(0,330px) minmax(0,1fr);gap:24px;padding-block:20px}
+@media(max-width:820px){main{grid-template-columns:minmax(0,1fr)}}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+#custom{display:flex;gap:8px;margin-top:8px}
+input{min-height:44px;font-size:16px;border:1.5px solid var(--line);border-radius:12px;padding:8px 12px;background:var(--bg);flex:1}
+label{display:flex;gap:8px;align-items:center;min-height:44px;font-size:15px}
+input[type=range]{width:100%;border:0;padding:0;accent-color:var(--ink)}
+input[type=checkbox]{flex:none;width:20px;min-height:20px}
+#chat{display:flex;flex-direction:column;border:1.5px solid var(--line);border-radius:18px;min-height:70vh;max-height:85vh}
+#log{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:10px}
+.msg{max-width:82%;padding:10px 14px;border-radius:16px;white-space:pre-wrap}
+.ai{background:var(--soft);align-self:flex-start;border-bottom-left-radius:4px}
+.ai button{min-height:32px;padding:2px 10px;font-size:13px;margin-top:6px;border-color:var(--line)}
+.me{background:var(--ink);color:var(--bg);align-self:flex-end;border-bottom-right-radius:4px}
+.fix{align-self:flex-end;max-width:82%;font-size:14px;border-left:4px solid var(--mint);padding:6px 10px;background:var(--soft);border-radius:8px}
+.fix.wrong{border-color:var(--bad)}.fix b{display:block}
+.who{font-size:13px;opacity:.7;margin-bottom:2px}
+.note{font-size:13px;opacity:.7}
+#sugg{padding:10px 16px 0;display:flex;flex-wrap:wrap;gap:8px}
+#sugg button{font-size:14px;text-align:left;border-radius:14px;border-color:var(--line)}
+#bar{display:flex;gap:10px;align-items:center;padding:12px 16px 16px;flex-wrap:wrap}
+#mic{width:72px;height:72px;border-radius:50%;font-size:14px;font-weight:600;background:var(--mint);color:#101010;border:none;flex:none}
+#talk{min-height:72px;padding:0 22px;font-weight:600;background:var(--ink);color:var(--bg);border:none;flex:none}
+#talk.on{background:var(--rec);color:#fff}
+#mic.on{background:var(--rec);color:#fff;animation:pulse 1.2s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 10px rgba(229,57,53,.2)}}
+@media(prefers-reduced-motion:reduce){#mic.on{animation:none}}
+#passBox{display:flex;gap:8px;padding:8px 16px 0}#passBox[hidden]{display:none}
+#send{display:flex;gap:8px;flex:1;min-width:240px}
+.status{font-size:14px;opacity:.8;padding:0 16px;margin:6px 0 0}
+.empty{margin:auto;text-align:center;max-width:40ch;opacity:.8}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<h1>Latihan bicara bahasa Inggris</h1>
+<p>Tekan <b>Mulai ngobrol</b> lalu bicara seperti di telepon: mikrofon menyala sendiri setiap giliranmu. Lawan bicaramu akan menjawab dengan suara. Setelah tiap giliran ada koreksi grammar singkat dari apa yang kamu ucapkan, dan saran kalimat yang bisa kamu dengarkan lalu tirukan.</p>
+</div></header>
+<main class="wrap">
+<section aria-label="Pengaturan">
+<h2>Topik</h2>
+<div class="chips" id="topics"></div>
+<form id="custom"><input id="customIn" placeholder="Topik lain, mis. di bengkel motor" maxlength="80"><button>Pakai</button></form>
+<h2>Level</h2>
+<div class="chips" id="levels"></div>
+<h2>Suara</h2>
+<label><input type="checkbox" id="autoSpeak" checked> Bacakan balasan partner</label>
+<label><input type="checkbox" id="autoSend" checked> Kirim otomatis setelah selesai bicara</label>
+<label for="wait">Kirim setelah diam <b id="waitV">7</b> detik</label>
+<input type="range" id="wait" min="6" max="10" step="1" value="7">
+<h2>Aksi</h2>
+<div class="chips"><button id="restart">Mulai ulang</button><button id="hint">Terjemahkan pesan terakhir</button></div>
+<p class="note">Lawan bicara dan koreksi dibuat oleh AI (Gemini), jadi sesekali bisa keliru. Pengenalan suara paling baik di Chrome.</p>
+</section>
+<section id="chat" aria-label="Percakapan">
+<div id="log" aria-live="polite"></div>
+<p class="status" id="status"></p>
+<form id="passBox" hidden><input id="passIn" type="password" placeholder="Kata sandi aplikasi" autocomplete="current-password"><button>Simpan</button></form>
+<div id="sugg" aria-label="Saran balasan"></div>
+<div id="bar">
+<button id="talk">Mulai ngobrol</button>
+<button id="mic" aria-label="Bicara sekali">Bicara</button>
+<form id="send"><input id="msg" placeholder="…atau ketik balasanmu" autocomplete="off" maxlength="500"><button id="sendBtn">Kirim</button></form>
+</div>
+</section>
+</main>
+<script>
+{
+const TOPICS=[["cafe","Pesan di kafe","ordering drinks and food at a cafe; you are the barista"],["interview","Wawancara kerja","a job interview; you are the hiring manager"],["travel","Perjalanan","travelling: airport check-in, asking directions, hotel; you are staff or a local"],["office","Kantor","everyday office work: meetings, deadlines, emails; you are a coworker"],["doctor","Ke dokter","a visit to the doctor; you are the doctor"],["shopping","Belanja","shopping for clothes; you are the shop assistant"],["restaurant","Restoran","dinner at a restaurant; you are the waiter"],["smalltalk","Basa-basi","small talk with a new friend at a party"],["phone","Telepon","a phone call to book an appointment; you are the receptionist"],["hotel","Hotel","checking in and solving a problem at a hotel; you are the receptionist"],["bank","Bank","opening a bank account; you are the bank officer"],["neighbor","Tetangga","chatting with a neighbour about the neighbourhood"],["presentation","Presentasi","Q&A after a work presentation; you are an audience member"],["negotiation","Negosiasi","negotiating price or salary; you are the other party"],["complaint","Komplain","making a complaint to customer service; you are the agent"],["school","Kampus","talking with a classmate about classes and assignments"]];
+const LEVELS=[["beginner","Beginner",.85],["intermediate","Intermediate",.95],["advanced","Advanced",1.05]];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+// Di luar Apps Script (mis. GitHub Pages) halaman memanggil web app lewat fetch, supaya mikrofon tidak diblokir bingkai Google.
+const API_URL="TEMPEL_URL_EXEC_DI_SINI";
+async function run(fn,arg){
+  if(window.google&&google.script)return new Promise((ok,no)=>google.script.run.withSuccessHandler(ok).withFailureHandler(no)[fn](arg));
+  let pass="";try{pass=localStorage.getItem("et-pass")||""}catch(e){}
+  const res=await fetch(API_URL,{method:"POST",body:JSON.stringify({fn,arg,pass})}); // tanpa header Content-Type agar tidak kena preflight CORS
+  const j=await res.json();
+  if(j.error==="Kata sandi salah."){$("passBox").hidden=false;$("passIn").focus();}
+  if(j.error)throw new Error(j.error);
+  return j.result;
+}
+let saved={};try{saved=JSON.parse(localStorage.getItem("et-set")||"{}")}catch(e){}
+let topic=saved.topic||TOPICS[0], level=saved.level||"beginner", wait=saved.wait||7, turns=[], busy=false;
+const save=()=>{try{localStorage.setItem("et-set",JSON.stringify({topic,level,wait}))}catch(e){}};
+
+// --- Suara keluar (text-to-speech) ---
+const tts=window.speechSynthesis;
+function speak(text,then){
+  if(!tts){if(then)setTimeout(then);return;}
+  tts.cancel();
+  const u=new SpeechSynthesisUtterance(text);
+  u.lang="en-US";u.rate=LEVELS.find(l=>l[0]===level)[2];
+  const v=tts.getVoices().find(v=>v.lang==="en-US")||tts.getVoices().find(v=>v.lang.startsWith("en"));
+  if(v)u.voice=v;
+  if(then){let done=false;u.onend=u.onerror=()=>{if(!done){done=true;then();}};}
+  tts.speak(u);
+}
+
+// --- Suara masuk (speech-to-text) ---
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+let rec=null,listening=false,convo=false,heard=false,silent=0,said="",quiet=null;
+if(SR){
+  rec=new SR();rec.lang="en-US";rec.interimResults=true;rec.continuous=true;
+  // continuous: mic tetap mendengar; kirim baru setelah diam selama `wait` detik
+  rec.onresult=e=>{
+    said=[...e.results].map(r=>r[0].transcript).join(" ").replace(/\s+/g," ").trim();
+    $("msg").value=said;
+    if(said){heard=true;silent=0;}
+    clearTimeout(quiet);quiet=setTimeout(()=>rec.stop(),wait*1000);
+  };
+  rec.onerror=e=>{if(e.error==="not-allowed"||e.error==="service-not-allowed")stopConvo();$("status").textContent=e.error==="not-allowed"||e.error==="service-not-allowed"
+    ?"Mikrofon diblokir. Izinkan akses mikrofon di browser, atau ketik saja."
+    :e.error==="no-speech"?"Suara tidak terdengar. Coba lagi dan bicara lebih dekat ke mikrofon.":"Pengenalan suara gagal ("+e.error+").";};
+  rec.onend=()=>{
+    listening=false;clearTimeout(quiet);
+    if(heard&&said&&(convo||$("autoSend").checked)){const t=said;said="";sendText(t);}
+    // diam tanpa ucapan: dengarkan lagi, tapi jeda setelah 3 kali supaya mic tidak menyala terus
+    if(convo&&!heard&&!busy){if(++silent<3)listen();else{stopConvo();$("status").textContent="Mode ngobrol dijeda karena tidak ada suara. Tekan Mulai ngobrol untuk lanjut.";}}
+    render();
+  };
+}
+function listen(){
+  if(!rec||listening||busy)return;
+  heard=false;said="";$("status").textContent="Giliranmu… bicaralah. Terkirim setelah diam "+wait+" detik.";
+  try{rec.start();listening=true;}catch(e){}
+  render();
+}
+function cancelListen(){heard=false;said="";clearTimeout(quiet);if(listening)rec.abort();}
+function stopConvo(){convo=false;cancelListen();if(tts)tts.cancel();render();}
+$("talk").onclick=()=>{
+  if(convo){stopConvo();$("status").textContent="Mode ngobrol diakhiri.";return;}
+  if(!rec){$("status").textContent="Browser ini tidak mendukung pengenalan suara. Pakai Chrome.";return;}
+  convo=true;silent=0;render();
+  const last=turns[turns.length-1];
+  if(busy)return; // balasan yang sedang ditunggu akan memulai giliran mendengar
+  if(last&&last.role==="ai")speak(last.text,()=>convo&&listen());else listen();
+};
+$("mic").onclick=()=>{
+  if(!rec){$("status").textContent="Browser ini tidak mendukung pengenalan suara. Pakai Chrome, atau ketik balasanmu.";return;}
+  if(listening){rec.stop();return;}
+  if(tts)tts.cancel();
+  listen();
+};
+
+function renderSettings(){
+  $("topics").innerHTML=TOPICS.map(t=>`<button data-t="${t[0]}" aria-pressed="${t[0]===topic[0]}">${esc(t[1])}</button>`).join("");
+  $("levels").innerHTML=LEVELS.map(l=>`<button data-l="${l[0]}" aria-pressed="${l[0]===level}">${l[1]}</button>`).join("");
+}
+function render(){
+  const lvl=LEVELS.find(l=>l[0]===level)[1];
+  $("log").innerHTML=turns.length?turns.map((t,i)=>t.role==="ai"
+    ?`<div class="msg ai"><div class="who">Partner · ${esc(topic[1])} · ${lvl}</div>${esc(t.text)}${t.tr?`<div class="note">${esc(t.tr)}</div>`:""}<div><button type="button" data-say="${i}">▶ Dengar lagi</button></div></div>`
+    :`<div class="msg me">${esc(t.text)}</div>`+(t.fix?(t.fix.ok
+      ?`<div class="fix"><b>Grammar oke ✓</b>${esc(t.fix.note)}</div>`
+      :`<div class="fix wrong"><b>${esc(t.fix.corrected)}</b>${esc(t.fix.note)}</div>`):"")).join("")
+    :`<p class="empty">Memulai percakapan…</p>`;
+  $("log").scrollTop=$("log").scrollHeight;
+  const last=turns[turns.length-1];
+  $("sugg").innerHTML=(last&&last.role==="ai"&&!busy?last.sugg||[]:[]).map(s=>`<button type="button">🔊 ${esc(s)}</button>`).join("");
+  for(const b of document.querySelectorAll("#sendBtn,#hint,#restart"))b.disabled=busy;
+  $("mic").disabled=busy||(convo&&!listening);
+  $("talk").classList.toggle("on",convo);
+  $("talk").textContent=convo?"Akhiri ngobrol":"Mulai ngobrol";
+  $("mic").classList.toggle("on",listening);
+  $("mic").textContent=listening?"Kirim":"Bicara";
+}
+async function ask(userText){
+  busy=true;$("status").textContent="Partner sedang berpikir…";render();
+  try{
+    const r=await run("chat",{topic:topic[2],level,turns:turns.slice(0,userText==null?turns.length:-1).map(t=>({role:t.role,text:t.text})),userText});
+    if(userText!=null)turns[turns.length-1].fix=r.correction;
+    turns.push({role:"ai",text:r.reply,sugg:r.suggestions});
+    $("status").textContent="";
+    if(convo)speak(r.reply,()=>convo&&listen());
+    else if($("autoSpeak").checked)speak(r.reply);
+  }catch(e){
+    stopConvo();
+    $("status").textContent="Gagal mendapat balasan: "+(e&&e.message||e);
+    if(userText!=null){const u=turns.pop();$("msg").value=u.text;}
+  }
+  busy=false;render();
+}
+function sendText(v){v=v.trim();if(!v||busy)return;$("msg").value="";turns.push({role:"me",text:v});ask(v);}
+function restart(){if(tts)tts.cancel();cancelListen();turns=[];save();renderSettings();render();ask(null);}
+
+$("topics").onclick=e=>{const b=e.target.closest("button");if(!b||busy)return;topic=TOPICS.find(t=>t[0]===b.dataset.t);restart();};
+$("levels").onclick=e=>{const b=e.target.closest("button");if(!b||busy)return;level=b.dataset.l;restart();};
+$("custom").onsubmit=e=>{e.preventDefault();const v=$("customIn").value.trim();if(!v||busy)return;topic=["custom:"+v,v,"this situation, described by the learner in Indonesian or English: "+JSON.stringify(v)+"; pick a fitting role for yourself"];$("customIn").value="";restart();};
+$("restart").onclick=restart;
+$("wait").value=wait;$("waitV").textContent=wait;
+$("wait").oninput=()=>{wait=+$("wait").value;$("waitV").textContent=wait;save();};
+$("passBox").onsubmit=e=>{e.preventDefault();try{localStorage.setItem("et-pass",$("passIn").value)}catch(x){}$("passBox").hidden=true;restart();};
+$("send").onsubmit=e=>{e.preventDefault();sendText($("msg").value);};
+$("log").onclick=e=>{const b=e.target.closest("[data-say]");if(b)speak(turns[+b.dataset.say].text);};
+$("sugg").onclick=e=>{const b=e.target.closest("button");if(!b)return;const s=b.textContent.replace(/^🔊 /,"");speak(s);$("status").textContent="Dengarkan, lalu tekan Bicara dan tirukan kalimatnya.";};
+$("hint").onclick=async()=>{
+  const t=[...turns].reverse().find(t=>t.role==="ai");if(!t||busy)return;
+  busy=true;render();
+  try{t.tr=await run("translate",t.text);}catch(e){$("status").textContent="Terjemahan gagal: "+(e&&e.message||e);}
+  busy=false;render();
+};
+if(tts)tts.onvoiceschanged=()=>{}; // memicu pemuatan daftar suara di Chrome
+if(!SR)$("status").textContent="Browser ini tidak mendukung pengenalan suara. Pakai Chrome untuk latihan bicara, atau ketik balasanmu.";
+renderSettings();restart();
+}
+</script>
+</body>
+</html>
