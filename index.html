@@ -93,7 +93,7 @@ const LEVELS=[["beginner","Beginner",.85],["intermediate","Intermediate",.95],["
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 // Di luar Apps Script (mis. GitHub Pages) halaman memanggil web app lewat fetch, supaya mikrofon tidak diblokir bingkai Google.
-const API_URL="TEMPEL_URL_EXEC_DI_SINI";
+const API_URL="https://script.google.com/macros/s/AKfycbwcfPquSHtVkk6xdxq4mE1iOkUjzFZ9Q-y7kdXDt7ZIF_pQ1YV_lpXKqSnTEEHv1iDzgw/exec";
 async function run(fn,arg){
   if(window.google&&google.script)return new Promise((ok,no)=>google.script.run.withSuccessHandler(ok).withFailureHandler(no)[fn](arg));
   let pass="";try{pass=localStorage.getItem("et-pass")||""}catch(e){}
